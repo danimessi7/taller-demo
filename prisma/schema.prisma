@@ -1,0 +1,405 @@
+// Esquema de [taller demo].
+// Funciona con SQLite en local y está pensado para pasar a PostgreSQL
+// cambiando solo el proveedor, el adaptador y DATABASE_URL.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ───────────────────────── Enumeraciones ─────────────────────────
+
+enum Role {
+  ADMIN
+  EMPLEADO
+}
+
+enum ContactSource {
+  WHATSAPP
+  MANUAL
+}
+
+enum ConversationStatus {
+  ABIERTA
+  RESUELTA
+}
+
+enum MessageDirection {
+  ENTRANTE
+  SALIENTE
+}
+
+enum MessageAuthor {
+  CLIENTE
+  IA
+  EMPLEADO
+  SISTEMA
+}
+
+enum MessageType {
+  TEXTO
+  AUDIO
+  IMAGEN
+  OTRO
+}
+
+enum MessageStatus {
+  PENDIENTE
+  ENVIADO
+  ENTREGADO
+  LEIDO
+  ERROR
+}
+
+enum LeadStage {
+  NUEVO
+  EN_CONVERSACION
+  PRESUPUESTO_ENVIADO
+  CITA_AGENDADA
+  GANADO
+  PERDIDO
+}
+
+enum AppointmentStatus {
+  PENDIENTE
+  CONFIRMADA
+  EN_TALLER
+  LISTO_PARA_RECOGER
+  ENTREGADO
+  NO_PRESENTADO
+  CANCELADA
+}
+
+enum AppointmentOrigin {
+  IA
+  MANUAL
+}
+
+enum WhatsAppStatus {
+  DESCONECTADO
+  ESPERANDO_QR
+  CONECTADO
+}
+
+enum AiLogLevel {
+  INFO
+  AVISO
+  ERROR
+}
+
+// ───────────────────────── Usuarios y sesiones (Better Auth) ─────────────────────────
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(EMPLEADO)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions              Session[]
+  accounts              Account[]
+  assignedConversations Conversation[] @relation("ConversationAssignee")
+  messages              Message[]
+  notes                 InternalNote[]
+  leads                 Lead[]
+  appointments          Appointment[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ───────────────────────── Negocio ─────────────────────────
+
+model Business {
+  id        Int      @id @default(1)
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  logoPath  String?
+  timezone  String   @default("Europe/Madrid")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BusinessHours {
+  id         Int     @id @default(autoincrement())
+  // 1 = lunes … 7 = domingo (ISO)
+  weekday    Int     @unique
+  isOpen     Boolean @default(true)
+  // Horas en formato "HH:mm", hora de Madrid
+  openTime   String?
+  closeTime  String?
+  // Segundo tramo opcional (jornada partida)
+  openTime2  String?
+  closeTime2 String?
+}
+
+model Holiday {
+  id          Int      @id @default(autoincrement())
+  // Fecha "YYYY-MM-DD" en hora de Madrid
+  date        String   @unique
+  description String
+  createdAt   DateTime @default(now())
+}
+
+model Service {
+  id               Int           @id @default(autoincrement())
+  name             String
+  description      String?
+  durationMinutes  Int
+  priceFrom        Decimal?
+  requiresAssessment Boolean     @default(false)
+  active           Boolean       @default(true)
+  sortOrder        Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  appointments     Appointment[]
+}
+
+// ───────────────────────── CRM ─────────────────────────
+
+model Contact {
+  id        String        @id @default(cuid())
+  name      String?
+  // Teléfono en formato E.164 sin "+" (p. ej. 34600111222)
+  phone     String?       @unique
+  // Identificador LID de WhatsApp, cuando existe
+  waLid     String?       @unique
+  email     String?
+  // Etiquetas separadas por comas (portable entre SQLite y PostgreSQL)
+  tags      String        @default("")
+  notes     String?
+  source    ContactSource @default(MANUAL)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  vehicles      Vehicle[]
+  conversation  Conversation?
+  appointments  Appointment[]
+  lead          Lead?
+
+  @@index([name])
+}
+
+model Vehicle {
+  id           String        @id @default(cuid())
+  contactId    String
+  contact      Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  plate        String        @unique
+  make         String?
+  model        String?
+  year         Int?
+  mileage      Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
+
+  @@index([contactId])
+}
+
+model Lead {
+  id              String    @id @default(cuid())
+  contactId       String    @unique
+  contact         Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  stage           LeadStage @default(NUEVO)
+  serviceInterest String?
+  estimatedValue  Decimal?
+  ownerId         String?
+  owner           User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  position        Int       @default(0)
+  lastActivityAt  DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([stage, position])
+}
+
+// ───────────────────────── Citas ─────────────────────────
+
+model Appointment {
+  id               String            @id @default(cuid())
+  contactId        String
+  contact          Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  vehicleId        String?
+  vehicle          Vehicle?          @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  serviceId        Int?
+  service          Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  assigneeId       String?
+  assignee         User?             @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  startsAt         DateTime
+  durationMinutes  Int
+  status           AppointmentStatus @default(PENDIENTE)
+  origin           AppointmentOrigin @default(MANUAL)
+  notes            String?
+  reminderSentAt   DateTime?
+  readyNoticeSentAt DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([startsAt])
+  @@index([contactId])
+}
+
+// ───────────────────────── Bandeja de entrada ─────────────────────────
+
+model Conversation {
+  id              String             @id @default(cuid())
+  contactId       String             @unique
+  contact         Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  // JID de WhatsApp al que se responde (número o LID)
+  waJid           String?
+  status          ConversationStatus @default(ABIERTA)
+  aiEnabled       Boolean            @default(true)
+  needsAttention  Boolean            @default(false)
+  attentionReason String?
+  assigneeId      String?
+  assignee        User?              @relation("ConversationAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  unreadCount     Int                @default(0)
+  lastMessageAt   DateTime?
+  lastMessagePreview String?
+  // Primer mensaje entrante y primera respuesta (IA o persona), para el panel
+  firstInboundAt  DateTime?
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  messages Message[]
+  notes    InternalNote[]
+  aiLogs   AiLog[]
+
+  @@index([lastMessageAt])
+  @@index([assigneeId])
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  // Identificador del mensaje en WhatsApp (evita duplicados al reconectar)
+  waMessageId    String?          @unique
+  direction      MessageDirection
+  author         MessageAuthor
+  authorUserId   String?
+  authorUser     User?            @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
+  type           MessageType      @default(TEXTO)
+  body           String
+  status         MessageStatus    @default(ENVIADO)
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model InternalNote {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  authorId       String?
+  author         User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+}
+
+// ───────────────────────── Asistente de IA ─────────────────────────
+
+model AiSettings {
+  id                     Int      @id @default(1)
+  enabled                Boolean  @default(false)
+  model                  String?
+  temperature            Float    @default(0.4)
+  assistantName          String   @default("Asistente")
+  tone                   String   @default("Cercano y profesional, tuteando al cliente")
+  systemPrompt           String   @default("")
+  instructions           String   @default("")
+  knowledge              String   @default("")
+  outOfHoursMessage      String   @default("")
+  simultaneousCapacity   Int      @default(2)
+  replyDelaySeconds      Int      @default(8)
+  readyNoticeEnabled     Boolean  @default(false)
+  readyNoticeTemplate    String   @default("")
+  reminderEnabled        Boolean  @default(false)
+  reminderTemplate       String   @default("")
+  updatedAt              DateTime @updatedAt
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model AiLog {
+  id             String        @id @default(cuid())
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  level          AiLogLevel    @default(INFO)
+  kind           String
+  message        String
+  detail         String?
+  durationMs     Int?
+  createdAt      DateTime      @default(now())
+
+  @@index([createdAt])
+}
+
+model WhatsAppState {
+  id              Int            @id @default(1)
+  status          WhatsAppStatus @default(DESCONECTADO)
+  phoneNumber     String?
+  lastConnectedAt DateTime?
+  updatedAt       DateTime       @updatedAt
+}
