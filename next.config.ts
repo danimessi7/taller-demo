@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // así que no usamos Cache Components.
   cacheComponents: false,
   // Paquetes que no se empaquetan y se cargan tal cual desde node_modules.
-  serverExternalPackages: ["baileys", "pino", "better-sqlite3", "@prisma/adapter-better-sqlite3"],
+  serverExternalPackages: ["baileys", "pino", "@libsql/client", "libsql", "@prisma/adapter-libsql"],
   turbopack: {
     rules: {
       "*.css": {

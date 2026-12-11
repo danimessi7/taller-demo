@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "@/generated/prisma/client";
 
 /**
@@ -31,7 +31,9 @@ function databaseUrl() {
 export function getPrisma(): PrismaClient {
   const rt = runtime();
   if (!rt.prisma) {
-    const adapter = new PrismaBetterSqlite3({ url: databaseUrl() });
+    // libSQL trae binarios precompilados (N-API) para Windows, macOS y Linux:
+    // funciona con cualquier versión de Node sin compilar nada.
+    const adapter = new PrismaLibSql({ url: databaseUrl() });
     rt.prisma = new PrismaClient({ adapter });
   }
   return rt.prisma;
