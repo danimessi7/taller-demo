@@ -251,10 +251,17 @@ async function main() {
     }
   }
   // Algunas citas pasadas para el historial y el gráfico
-  for (let i = 0; i < 12; i++) {
+  const pastDays: string[] = [];
+  for (let d = 1; pastDays.length < 12 && d < 60; d++) {
+    const day = dayKey(addDays(now, -d));
+    const wd = madrid(fromMadrid(day, "12:00")).getDay();
+    if (wd === 0 || wd === 6 || holidaySet.has(day)) continue;
+    pastDays.push(day);
+  }
+  for (let i = 0; i < pastDays.length; i++) {
     const contact = contacts[i % contacts.length];
     const service = services[i % services.length];
-    const day = dayKey(addDays(now, -(i * 2 + 1)));
+    const day = pastDays[i];
     await prisma.appointment.create({
       data: {
         contactId: contact.id,

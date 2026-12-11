@@ -60,6 +60,12 @@ const STAGE_COLOR: Record<LeadStage, string> = {
   PERDIDO: "bg-slate-400",
 };
 
+function relative(iso: string) {
+  const d = new Date(iso);
+  if (Date.now() - d.getTime() < 60_000) return "ahora mismo";
+  return formatDistanceToNowStrict(d, { locale: es, addSuffix: true });
+}
+
 function group(leads: BoardLead[]): Columns {
   const cols = Object.fromEntries(LEAD_STAGES.map((s) => [s.value, [] as BoardLead[]])) as unknown as Columns;
   for (const l of leads) cols[l.stage].push(l);
@@ -153,7 +159,7 @@ export function LeadBoard({
           <Plus /> Nuevo potencial
         </Button>
       </div>
-      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
+      <DndContext id="potenciales" sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd}>
         <div className="flex min-h-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto p-4 md:px-6">
           {LEAD_STAGES.map((s) => (
             <Column key={s.value} stage={s.value} label={s.label} leads={cols[s.value]} onOpen={setEditing} />
@@ -235,7 +241,7 @@ function LeadCard({ lead, overlay }: { lead: BoardLead; overlay?: boolean }) {
         ) : (
           <span>Sin responsable</span>
         )}
-        <span className="ml-auto">{formatDistanceToNowStrict(new Date(lead.lastActivityAt), { locale: es, addSuffix: true })}</span>
+        <span className="ml-auto">{relative(lead.lastActivityAt)}</span>
       </div>
     </article>
   );

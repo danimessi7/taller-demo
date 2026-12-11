@@ -324,7 +324,7 @@ function TimeGrid({
   };
 
   return (
-    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+    <DndContext id="calendario" sensors={sensors} onDragEnd={onDragEnd}>
       <div className={cn("flex", days.length > 1 && "min-w-[760px]")}>
         {/* Horas */}
         <div className="sticky left-0 z-20 w-14 shrink-0 bg-background">
