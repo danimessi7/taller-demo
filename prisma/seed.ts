@@ -12,6 +12,7 @@ import { addDays } from "date-fns";
 import { getPrisma } from "../src/server/runtime";
 import { bootstrap, createUserWithPassword } from "../src/server/bootstrap";
 import { dayKey, fromMadrid, madrid } from "../src/lib/dates";
+import { normalizePlate } from "../src/lib/format";
 import type { AppointmentStatus, LeadStage } from "../src/generated/prisma/enums";
 
 const prisma = getPrisma();
@@ -186,7 +187,7 @@ async function main() {
           source: i % 3 === 0 ? "MANUAL" : "WHATSAPP",
           notes: i === 4 ? "Furgoneta de reparto: necesita el vehículo el mismo día." : null,
           createdAt: created,
-          vehicles: { create: { plate, make, model, year, mileage } },
+          vehicles: { create: { plate: normalizePlate(plate), make, model, year, mileage } },
         },
         include: { vehicles: true },
       }),
