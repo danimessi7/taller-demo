@@ -15,7 +15,7 @@ export function DailyBars({ title, data, unit }: { title: string; data: DayPoint
     <figure className="space-y-2">
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-sm font-medium">{title}</span>
-        <span className="text-xs text-muted-foreground tabular-nums">
+        <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
           {h ? `${h.label}: ${h.value} ${h.value === 1 ? unit[0] : unit[1]}` : `${total} en 30 días`}
         </span>
       </figcaption>
