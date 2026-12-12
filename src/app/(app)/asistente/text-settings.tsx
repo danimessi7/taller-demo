@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useToastAction } from "@/hooks/use-toast-action";
+import { useSubmitWithoutReset, useToastAction } from "@/hooks/use-toast-action";
 import { saveAiTexts } from "./ai-actions";
 
 export type TextField = {
@@ -20,8 +20,9 @@ export type TextField = {
 /** Formulario de textos del asistente (personalidad, instrucciones, conocimiento). */
 export function TextSettings({ title, description, fields }: { title: string; description: string; fields: TextField[] }) {
   const [, action, pending] = useToastAction(saveAiTexts);
+  const onSubmit = useSubmitWithoutReset(action);
   return (
-    <form action={action}>
+    <form onSubmit={onSubmit}>
       <Card>
         <CardHeader>
           <CardTitle>{title}</CardTitle>

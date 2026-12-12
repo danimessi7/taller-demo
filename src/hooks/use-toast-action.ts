@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useTransition } from "react";
 import { toast } from "sonner";
 import type { ActionResult } from "@/lib/actions";
 
@@ -17,4 +17,18 @@ export function useToastAction(
     } else toast.error(result.error);
     return result;
   }, null);
+}
+
+/**
+ * onSubmit que lanza la acción sin que React vacíe el formulario después.
+ * Hace falta con interruptores (Switch) controlados: al vaciarse el formulario
+ * volverían a su valor inicial aunque se haya guardado otro.
+ */
+export function useSubmitWithoutReset(action: (form: FormData) => void) {
+  const [, start] = useTransition();
+  return (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    start(() => action(form));
+  };
 }

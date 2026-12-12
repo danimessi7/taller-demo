@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmButton } from "@/components/app/confirm-button";
-import { useToastAction } from "@/hooks/use-toast-action";
+import { useSubmitWithoutReset, useToastAction } from "@/hooks/use-toast-action";
 import { WEEKDAYS } from "@/lib/labels";
 import { addHoliday, deleteHoliday, saveHours } from "./ai-actions";
 
@@ -44,11 +44,12 @@ function DayRow({ h }: { h: HoursRow }) {
 
 export function HoursSettings({ hours, capacity, holidays }: { hours: HoursRow[]; capacity: number; holidays: HolidayRow[] }) {
   const [, action, pending] = useToastAction(saveHours);
+  const onSubmit = useSubmitWithoutReset(action);
   const [formKey, setFormKey] = useState(0);
   const [, holidayAction, holidayPending] = useToastAction(addHoliday, () => setFormKey((k) => k + 1));
   return (
     <div className="space-y-4">
-      <form action={action}>
+      <form onSubmit={onSubmit}>
         <Card>
           <CardHeader>
             <CardTitle>Horario y capacidad</CardTitle>

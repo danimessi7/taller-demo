@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
-import { useToastAction } from "@/hooks/use-toast-action";
+import { useSubmitWithoutReset, useToastAction } from "@/hooks/use-toast-action";
 import { formatPhone } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ModelInfo } from "@/server/ai/openrouter";
@@ -36,6 +36,7 @@ export function ModelSettings({ settings, hasKey }: Props) {
   const [open, setOpen] = useState(false);
   const [loading, startLoading] = useTransition();
   const [, action, pending] = useToastAction(saveModelSettings);
+  const onSubmit = useSubmitWithoutReset(action);
 
   function load(force = false) {
     startLoading(async () => {
@@ -53,7 +54,7 @@ export function ModelSettings({ settings, hasKey }: Props) {
   const numbers = settings.testNumbers.split(",").filter(Boolean);
 
   return (
-    <form action={action}>
+    <form onSubmit={onSubmit}>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
