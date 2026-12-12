@@ -6,7 +6,7 @@ Plan aprobado: https://claude.ai/artifact/LQSXhdQ4Dj2KTskaAL2wEB
 | --- | --- |
 | 1. Base: proyecto, base de datos, inicio de sesión, roles, pantallas y datos de ejemplo | Hecha y probada |
 | 2. Contactos, potenciales y calendario | Hecha y probada |
-| 3. WhatsApp por QR y bandeja en tiempo real | Pendiente: se retoma aquí |
+| 3. WhatsApp por QR y bandeja en tiempo real | Hecha, falta probar con un móvil |
 | 4. Asistente de IA | Pendiente |
 | 5. Panel, avisos y repaso final | Pendiente |
 
