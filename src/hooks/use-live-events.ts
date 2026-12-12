@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 export type LiveEvent = { type: string } & Record<string, unknown>;
 
-const TYPES = ["message", "conversation", "appointment", "lead", "contact", "whatsapp", "ai", "hola"];
+const TYPES = ["message", "conversation", "appointment", "lead", "contact", "whatsapp", "ai", "ailog", "hola"];
 
 /** Escucha /api/eventos. EventSource reconecta solo si se corta. */
 export function useLiveEvents(onEvent: (e: LiveEvent) => void, types: string[] = TYPES) {

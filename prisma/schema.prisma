@@ -369,6 +369,8 @@ model AiSettings {
   outOfHoursMessage      String   @default("")
   simultaneousCapacity   Int      @default(2)
   replyDelaySeconds      Int      @default(8)
+  // Modo prueba: si hay números (E.164 sin "+", separados por comas), la IA solo responde a esos
+  testNumbers            String   @default("")
   readyNoticeEnabled     Boolean  @default(false)
   readyNoticeTemplate    String   @default("")
   reminderEnabled        Boolean  @default(false)
