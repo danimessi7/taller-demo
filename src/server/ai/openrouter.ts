@@ -26,13 +26,18 @@ export type ModelInfo = {
   completionPerMillion: number | null;
 };
 
+/** Clave sin espacios ni comillas (según cómo se cargue el .env pueden llegar las comillas). */
+function apiKey() {
+  return (process.env.OPENROUTER_API_KEY ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+}
+
 export function hasApiKey() {
-  return Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  return Boolean(apiKey());
 }
 
 function headers() {
   return {
-    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY?.trim() ?? ""}`,
+    Authorization: `Bearer ${apiKey()}`,
     "Content-Type": "application/json",
     "X-Title": "Gestion de taller",
   };
@@ -84,7 +89,7 @@ export async function chatCompletion(opts: {
   if (!res.ok || data.error) {
     const msg = data.error?.message ?? `Error ${res.status}`;
     if (res.status === 401) throw new OpenRouterError(
-        `OpenRouter rechazó la clave (401): ${msg}. El servidor tiene una clave de ${process.env.OPENROUTER_API_KEY?.trim().length ?? 0} caracteres.`,
+        `OpenRouter rechazó la clave (401): ${msg}. Revisa OPENROUTER_API_KEY en el archivo .env.`,
         401,
       );
     if (res.status === 402) throw new OpenRouterError(`No queda saldo en OpenRouter (402): ${msg}`, 402);
