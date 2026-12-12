@@ -306,61 +306,60 @@ function ConversationPane(props: Props & { open: OpenConversation; backHref: str
   return (
     <>
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex min-h-14 flex-wrap items-center gap-2 border-b px-3 py-2">
-          <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Volver a la lista">
-            <Link href={props.backHref}>
-              <ArrowLeft />
-            </Link>
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{contactName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {formatPhone(open.contact.phone)} · {open.assignee ? `La lleva ${open.assignee.name}` : "Sin asignar"}
-            </p>
+        <header className="space-y-2 border-b px-3 py-2">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Volver a la lista">
+              <Link href={props.backHref}>
+                <ArrowLeft />
+              </Link>
+            </Button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{contactName}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {formatPhone(open.contact.phone)} · {open.assignee ? `La lleva ${open.assignee.name}` : "Sin asignar"}
+              </p>
+            </div>
+            <Button size="sm" variant={resolved ? "outline" : "default"} onClick={() => run(() => setConversationResolved(open.id, !resolved))}>
+              {resolved ? <RotateCcw /> : <CheckCheck />}
+              {resolved ? "Reabrir" : "Resolver"}
+            </Button>
+            <Button size="icon" variant="ghost" className="xl:hidden" aria-label="Ficha del contacto" onClick={() => setSheet(true)}>
+              <PanelRight />
+            </Button>
           </div>
-          <label className="flex items-center gap-1.5 text-xs" title="La IA responde sola en esta conversación">
-            <Bot className="size-4" />
-            <span className="hidden sm:inline">IA</span>
-            <Switch checked={open.aiEnabled} onCheckedChange={(v) => run(() => setConversationAi(open.id, v))} aria-label="IA en esta conversación" />
-          </label>
-          {me.role === "ADMIN" ? (
-            <Select
-              value={open.assignee?.id ?? "none"}
-              onValueChange={(v) => run(() => assignConversation(open.id, v === "none" ? null : v))}
-            >
-              <SelectTrigger size="sm" className="w-36" aria-label="Asignar conversación">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Sin asignar</SelectItem>
-                {props.staff.map((u) => (
-                  <SelectItem key={u.id} value={u.id}>
-                    {u.id === me.id ? `${u.name} (yo)` : u.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : open.assignee?.id === me.id ? (
-            <Button size="sm" variant="ghost" onClick={() => run(() => assignConversation(open.id, null))}>
-              Soltar
-            </Button>
-          ) : (
-            <Button size="sm" variant="outline" onClick={() => run(() => assignConversation(open.id, me.id))}>
-              <UserPlus /> Asignarme
-            </Button>
-          )}
-          {me.role === "ADMIN" && open.assignee?.id !== me.id && (
-            <Button size="sm" variant="outline" className="hidden lg:inline-flex" onClick={() => run(() => assignConversation(open.id, me.id))}>
-              <UserPlus /> Asignarme
-            </Button>
-          )}
-          <Button size="sm" variant={resolved ? "outline" : "default"} onClick={() => run(() => setConversationResolved(open.id, !resolved))}>
-            {resolved ? <RotateCcw /> : <CheckCheck />}
-            <span className="hidden sm:inline">{resolved ? "Reabrir" : "Resolver"}</span>
-          </Button>
-          <Button size="icon" variant="ghost" className="xl:hidden" aria-label="Ficha del contacto" onClick={() => setSheet(true)}>
-            <PanelRight />
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs" title="La IA responde sola en esta conversación">
+              <Bot className="size-4" />
+              IA {open.aiEnabled ? "activa" : "pausada"}
+              <Switch checked={open.aiEnabled} onCheckedChange={(v) => run(() => setConversationAi(open.id, v))} aria-label="IA en esta conversación" />
+            </label>
+            {me.role === "ADMIN" && (
+              <Select value={open.assignee?.id ?? "none"} onValueChange={(v) => run(() => assignConversation(open.id, v === "none" ? null : v))}>
+                <SelectTrigger size="sm" className="w-40" aria-label="Asignar conversación">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin asignar</SelectItem>
+                  {props.staff.map((u) => (
+                    <SelectItem key={u.id} value={u.id}>
+                      {u.id === me.id ? `${u.name} (yo)` : u.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            {open.assignee?.id === me.id ? (
+              me.role !== "ADMIN" && (
+                <Button size="sm" variant="ghost" onClick={() => run(() => assignConversation(open.id, null))}>
+                  Soltar
+                </Button>
+              )
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => run(() => assignConversation(open.id, me.id))}>
+                <UserPlus /> Asignarme
+              </Button>
+            )}
+          </div>
         </header>
 
         {open.needsAttention && (
