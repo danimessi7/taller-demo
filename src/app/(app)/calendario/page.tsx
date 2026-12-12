@@ -3,6 +3,7 @@ import { addDays, endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "date-
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { dayKey, fromMadrid, madrid } from "@/lib/dates";
+import { formatPhone } from "@/lib/format";
 import { getAppointmentOptions } from "@/server/options";
 import { getScheduleConfig } from "@/server/scheduling";
 import { CalendarView, type CalAppt, type CalView } from "./calendar-view";
@@ -52,7 +53,7 @@ export default async function CalendarioPage({ searchParams }: PageProps<"/calen
     origin: x.origin,
     notes: x.notes,
     contactId: x.contactId,
-    contactName: x.contact.name || x.contact.phone || "Sin nombre",
+    contactName: x.contact.name || formatPhone(x.contact.phone) || "Sin nombre",
     vehicleId: x.vehicleId,
     vehicle: x.vehicle ? { plate: x.vehicle.plate, label: [x.vehicle.make, x.vehicle.model].filter(Boolean).join(" ") } : null,
     serviceId: x.serviceId,

@@ -40,7 +40,9 @@ async function findOrCreateContact(m: InboundMessage) {
 
   if (!contact) {
     contact = await prisma.contact.create({
-      data: { phone: m.phone, waLid: m.lid, name: m.pushName || null, source: "WHATSAPP" },
+      // El nombre de perfil de WhatsApp suele ser un apodo o una frase: no se usa como nombre.
+      // Se guarda aparte y el nombre real lo rellena el equipo (o el asistente cuando el cliente lo diga).
+      data: { phone: m.phone, waLid: m.lid, waName: (!m.fromMe && m.pushName) || null, source: "WHATSAPP" },
     });
     await ensureLead(contact.id);
     emit("contact", { id: contact.id });
@@ -48,10 +50,10 @@ async function findOrCreateContact(m: InboundMessage) {
     return contact;
   }
   // Completa lo que falte (el LID puede llegar más tarde que el número, o al revés)
-  const data: { phone?: string; waLid?: string; name?: string } = {};
+  const data: { phone?: string; waLid?: string; waName?: string } = {};
   if (m.phone && !contact.phone) data.phone = m.phone;
   if (m.lid && !contact.waLid) data.waLid = m.lid;
-  if (m.pushName && !contact.name && !m.fromMe) data.name = m.pushName;
+  if (m.pushName && !m.fromMe && m.pushName !== contact.waName) data.waName = m.pushName;
   if (Object.keys(data).length) {
     try {
       contact = await prisma.contact.update({ where: { id: contact.id }, data });

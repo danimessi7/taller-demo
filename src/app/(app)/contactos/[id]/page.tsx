@@ -45,7 +45,11 @@ export default async function ContactPage({ params }: PageProps<"/contactos/[id]
     <>
       <PageHeader
         title={title}
-        description={[formatPhone(contact.phone), contact.source === "WHATSAPP" ? "Llegó por WhatsApp" : "Alta manual"].filter(Boolean).join(" · ")}
+        description={[
+          formatPhone(contact.phone),
+          contact.source === "WHATSAPP" ? "Llegó por WhatsApp" : "Alta manual",
+          contact.waName && contact.waName !== contact.name ? `En WhatsApp: ${contact.waName}` : null,
+        ].filter(Boolean).join(" · ")}
         actions={
           <>
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">

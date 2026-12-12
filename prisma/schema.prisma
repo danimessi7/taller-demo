@@ -215,6 +215,8 @@ model Contact {
   phone     String?       @unique
   // Identificador LID de WhatsApp, cuando existe
   waLid     String?       @unique
+  // Nombre de perfil que el cliente puso en WhatsApp (puede ser una frase); solo informativo
+  waName    String?
   email     String?
   // Etiquetas separadas por comas (portable entre SQLite y PostgreSQL)
   tags      String        @default("")

@@ -127,6 +127,7 @@ export default async function BandejaPage({ searchParams }: PageProps<"/bandeja"
           id: c.contact.id,
           name: c.contact.name,
           phone: c.contact.phone,
+          waName: c.contact.waName,
           email: c.contact.email,
           tags: c.contact.tags,
           notes: c.contact.notes,

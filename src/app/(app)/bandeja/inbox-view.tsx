@@ -90,6 +90,7 @@ export type OpenConversation = {
     id: string;
     name: string | null;
     phone: string | null;
+    waName: string | null;
     email: string | null;
     tags: string;
     notes: string | null;
@@ -528,7 +529,17 @@ function ContactCard({ open, options }: Props & { open: OpenConversation }) {
         <Link href={`/contactos/${c.id}`} className="font-semibold hover:underline">
           {displayName(c)}
         </Link>
-        {c.phone && <p className="text-muted-foreground tabular-nums">{formatPhone(c.phone)}</p>}
+        {!c.name && (
+          <Link href={`/contactos/${c.id}`} className="block text-xs text-primary hover:underline">
+            Añadir su nombre
+          </Link>
+        )}
+        {c.name && c.phone && <p className="text-muted-foreground tabular-nums">{formatPhone(c.phone)}</p>}
+        {c.waName && c.waName !== c.name && (
+          <p className="truncate text-xs text-muted-foreground" title="Nombre de perfil que el cliente tiene en WhatsApp">
+            En WhatsApp: {c.waName}
+          </p>
+        )}
         {c.email && <p className="text-muted-foreground">{c.email}</p>}
         {parseTags(c.tags).length > 0 && (
           <div className="flex flex-wrap gap-1 pt-1">
