@@ -52,6 +52,7 @@ export async function chatCompletion(opts: {
   messages: ChatMessage[];
   tools?: ToolDef[];
   temperature?: number;
+  maxTokens?: number;
   signal?: AbortSignal;
 }): Promise<{ message: { content: string | null; tool_calls?: ToolCall[] }; usage?: { prompt_tokens?: number; completion_tokens?: number } }> {
   if (!hasApiKey()) throw new OpenRouterError("Falta OPENROUTER_API_KEY en el archivo .env");
@@ -63,6 +64,8 @@ export async function chatCompletion(opts: {
       model: opts.model,
       messages: opts.messages,
       temperature: opts.temperature,
+      // Sin límite, OpenRouter reserva el máximo del modelo y puede pedir más saldo del necesario
+      max_tokens: opts.maxTokens ?? 1200,
       ...(opts.tools?.length ? { tools: opts.tools, tool_choice: "auto" } : {}),
     }),
   });
@@ -80,8 +83,11 @@ export async function chatCompletion(opts: {
   };
   if (!res.ok || data.error) {
     const msg = data.error?.message ?? `Error ${res.status}`;
-    if (res.status === 401) throw new OpenRouterError("La clave de OpenRouter no es válida", 401);
-    if (res.status === 402) throw new OpenRouterError("No queda saldo en OpenRouter", 402);
+    if (res.status === 401) throw new OpenRouterError(
+        `OpenRouter rechazó la clave (401): ${msg}. El servidor tiene una clave de ${process.env.OPENROUTER_API_KEY?.trim().length ?? 0} caracteres.`,
+        401,
+      );
+    if (res.status === 402) throw new OpenRouterError(`No queda saldo en OpenRouter (402): ${msg}`, 402);
     throw new OpenRouterError(`OpenRouter: ${msg}`, res.status);
   }
   const message = data.choices?.[0]?.message;
