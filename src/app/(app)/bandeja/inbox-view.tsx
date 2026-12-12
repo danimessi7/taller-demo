@@ -19,6 +19,7 @@ import {
   StickyNote,
   UserPlus,
   WifiOff,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -173,7 +174,7 @@ export function InboxView(props: Props) {
               )}
             >
               <Avatar className="size-10">
-                <AvatarFallback>{c.name ? initials(c.name) : "#"}</AvatarFallback>
+                <AvatarFallback>{c.name ? initials(c.name) : <UserRound className="size-4" />}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -317,7 +318,9 @@ function ConversationPane(props: Props & { open: OpenConversation; backHref: str
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{contactName}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {formatPhone(open.contact.phone)} · {open.assignee ? `La lleva ${open.assignee.name}` : "Sin asignar"}
+                {[open.contact.name ? formatPhone(open.contact.phone) : null, open.assignee ? `La lleva ${open.assignee.name}` : "Sin asignar"]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
             <Button size="sm" variant={resolved ? "outline" : "default"} onClick={() => run(() => setConversationResolved(open.id, !resolved))}>
