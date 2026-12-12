@@ -15,6 +15,8 @@ import { HoursSettings } from "./hours-settings";
 import { FaqSettings } from "./faq-settings";
 import { TestChat } from "./test-chat";
 import { AiLog } from "./ai-log";
+import { NoticesSettings } from "./notices-settings";
+import { TEMPLATE_VARS } from "@/server/notices";
 
 export const metadata: Metadata = { title: "Asistente de IA" };
 
@@ -26,6 +28,7 @@ const TABS = [
   { value: "servicios", label: "Servicios" },
   { value: "horario", label: "Horario y capacidad" },
   { value: "conocimiento", label: "Conocimiento" },
+  { value: "avisos", label: "Avisos" },
   { value: "probar", label: "Probar asistente" },
   { value: "registro", label: "Registro" },
 ];
@@ -162,6 +165,18 @@ export default async function AsistentePage({ searchParams }: PageProps<"/asiste
               ]}
             />
             <FaqSettings faqs={faqs.map((f) => ({ id: f.id, question: f.question, answer: f.answer }))} />
+          </TabsContent>
+          <TabsContent value="avisos" className="max-w-3xl">
+            <NoticesSettings
+              vars={TEMPLATE_VARS}
+              testMode={settings.testNumbers.length > 0}
+              settings={{
+                readyNoticeEnabled: settings.readyNoticeEnabled,
+                readyNoticeTemplate: settings.readyNoticeTemplate,
+                reminderEnabled: settings.reminderEnabled,
+                reminderTemplate: settings.reminderTemplate,
+              }}
+            />
           </TabsContent>
           <TabsContent value="probar" className="max-w-3xl">
             <TestChat assistantName={settings.assistantName} />

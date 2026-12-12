@@ -53,7 +53,8 @@ export async function saveAppointment(_: ActionResult | null, form: FormData): P
   const r = d.id ? await updateAppointment(d.id, input) : await createAppointment({ ...input, origin: "MANUAL" });
   if (!r.ok) return r;
   revalidateAll(d.contactId);
-  return { ok: true, message: d.id ? "Cita guardada" : "Cita creada" };
+  const notice = "notice" in r && r.notice ? `. ${r.notice}` : "";
+  return { ok: true, message: (d.id ? "Cita guardada" : "Cita creada") + notice };
 }
 
 export async function moveAppointment(id: string, startsAtIso: string): Promise<ActionResult> {
@@ -73,5 +74,5 @@ export async function setAppointmentStatus(id: string, status: string): Promise<
   const r = await updateAppointment(id, { status: parsed.data });
   if (!r.ok) return r;
   revalidateAll();
-  return { ok: true, message: "Estado actualizado" };
+  return { ok: true, message: r.notice ? `Estado actualizado. ${r.notice}` : "Estado actualizado" };
 }

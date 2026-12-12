@@ -236,3 +236,28 @@ export async function deleteFaq(id: number): Promise<ActionResult> {
   await prisma.faq.delete({ where: { id } });
   return done("Pregunta eliminada");
 }
+
+/* ---------- Avisos automáticos ---------- */
+
+const noticesSchema = z.object({
+  readyNoticeEnabled: z.boolean(),
+  readyNoticeTemplate: z.string().trim().max(1000),
+  reminderEnabled: z.boolean(),
+  reminderTemplate: z.string().trim().max(1000),
+});
+
+export async function saveNotices(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = noticesSchema.safeParse({
+    readyNoticeEnabled: form.get("readyNoticeEnabled") === "on",
+    readyNoticeTemplate: str(form, "readyNoticeTemplate"),
+    reminderEnabled: form.get("reminderEnabled") === "on",
+    reminderTemplate: str(form, "reminderTemplate"),
+  });
+  if (!parsed.success) return zodError(parsed.error);
+  const d = parsed.data;
+  if (d.readyNoticeEnabled && !d.readyNoticeTemplate) return { ok: false, error: "Escribe el mensaje de «Listo para recoger»" };
+  if (d.reminderEnabled && !d.reminderTemplate) return { ok: false, error: "Escribe el mensaje del recordatorio" };
+  await prisma.aiSettings.update({ where: { id: 1 }, data: d });
+  return done("Avisos guardados");
+}

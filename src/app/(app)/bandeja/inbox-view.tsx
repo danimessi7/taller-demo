@@ -20,6 +20,7 @@ import {
   UserPlus,
   WifiOff,
   UserRound,
+  BellRing,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -418,9 +419,6 @@ function ConversationPane(props: Props & { open: OpenConversation; backHref: str
 }
 
 function MessageBubble({ item }: { item: Extract<TimelineItem, { kind: "message" }> }) {
-  if (item.author === "SISTEMA") {
-    return <div className="text-center text-xs text-muted-foreground italic">{item.body}</div>;
-  }
   const outgoing = item.author !== "CLIENTE";
   const media = item.type !== "TEXTO";
   return (
@@ -431,6 +429,7 @@ function MessageBubble({ item }: { item: Extract<TimelineItem, { kind: "message"
           item.author === "CLIENTE" && "rounded-bl-sm border bg-background",
           item.author === "IA" && "rounded-br-sm bg-indigo-600 text-white",
           item.author === "EMPLEADO" && "rounded-br-sm bg-primary text-primary-foreground",
+          item.author === "SISTEMA" && "rounded-br-sm bg-slate-600 text-white",
         )}
       >
         {outgoing && (
@@ -438,6 +437,10 @@ function MessageBubble({ item }: { item: Extract<TimelineItem, { kind: "message"
             {item.author === "IA" ? (
               <>
                 <Bot className="size-3" /> Asistente IA
+              </>
+            ) : item.author === "SISTEMA" ? (
+              <>
+                <BellRing className="size-3" /> Aviso automático
               </>
             ) : (
               (item.authorName ?? "Desde el móvil del taller")

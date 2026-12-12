@@ -45,7 +45,7 @@ export type AppointmentInput = {
   notes?: string | null;
 };
 
-export type AppointmentResult = { ok: true; id: string } | { ok: false; error: string };
+export type AppointmentResult = { ok: true; id: string; notice?: string | null } | { ok: false; error: string };
 
 const BLOCKING: AppointmentStatus[] = ["PENDIENTE", "CONFIRMADA", "EN_TALLER"];
 
@@ -125,5 +125,11 @@ export async function updateAppointment(id: string, input: Partial<AppointmentIn
     await touchLead(current.contactId);
   }
   emit("appointment", { id, contactId: current.contactId });
-  return { ok: true, id };
+  // Aviso automático de «Listo para recoger» (si está activado)
+  let notice: string | null = null;
+  if (status === "LISTO_PARA_RECOGER" && current.status !== "LISTO_PARA_RECOGER") {
+    const { sendReadyNotice } = await import("./notices");
+    notice = await sendReadyNotice(id).catch(() => "No se pudo avisar al cliente por WhatsApp");
+  }
+  return { ok: true, id, notice };
 }
