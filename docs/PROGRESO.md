@@ -8,13 +8,12 @@ Plan aprobado: https://claude.ai/artifact/LQSXhdQ4Dj2KTskaAL2wEB
 | 2. Contactos, potenciales y calendario | Hecha y probada |
 | 3. WhatsApp por QR y bandeja en tiempo real | Hecha y probada con un móvil |
 | 4. Asistente de IA | Hecha y probada por WhatsApp (modo prueba) |
-| 5. Panel, avisos y repaso final | Pendiente |
+| 5. Panel, avisos y repaso final | Hecha; falta que Dani pruebe los avisos con WhatsApp |
 
-## Dónde retomar (fase 5)
+## Pendiente
 
-1. Panel: métricas (conversaciones, citas, potenciales, tiempo de primera respuesta) y gráfica de 30 días.
-2. Planificador en `src/server/services.ts`: aviso «Listo para recoger» al cambiar la cita a ese estado y recordatorio el día anterior, cada uno con su interruptor y plantilla en `AiSettings`.
-3. Repaso final y README.
+- Probar con WhatsApp el aviso «Listo para recoger» y el recordatorio (Asistente de IA › Avisos), con el modo prueba activo.
+- Antes de usarlo con clientes: número dedicado del taller, vaciar el modo prueba y recargar saldo en OpenRouter.
 
 ## Notas
 
